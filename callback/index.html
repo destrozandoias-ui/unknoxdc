@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Autorización · UnknoxDC</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<header><a class="brand" href="../">UnknoxDC</a></header>
+<h1 id="title">Autorización</h1>
+<div class="card" id="box"><p class="muted">Leyendo la respuesta…</p></div>
+<p class="muted">Esta página no envía nada a ningún sitio: solo muestra el código que TikTok ha puesto en la dirección, para copiarlo a mano. El código caduca en pocos minutos y solo sirve una vez.<br>
+This page sends nothing anywhere: it only shows the code TikTok put in the address so it can be copied by hand. The code expires within minutes and works only once.</p>
+<footer>© 2026 UnknoxDC</footer>
+</main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), box = document.getElementById('box');
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+  box.textContent = '';
+  if (q.get('error')) {
+    document.getElementById('title').textContent = 'No se ha autorizado';
+    box.appendChild(el('p', 'TikTok ha devuelto un error / TikTok returned an error:'));
+    box.appendChild(el('span', q.get('error') + (q.get('error_description') ? ' — ' + q.get('error_description') : ''), 'code'));
+    return;
+  }
+  var code = q.get('code');
+  if (!code) { box.appendChild(el('p', 'No hay ningún código en esta dirección. / No code in this address.')); return; }
+  document.getElementById('title').textContent = 'Autorizado: copia este código';
+  box.appendChild(el('p', 'Copia el código y pégaselo a Claude. / Copy the code and paste it to Claude.'));
+  var c = el('span', code, 'code'); box.appendChild(c);
+  if (q.get('state')) box.appendChild(el('p', 'state: ' + q.get('state'), 'muted'));
+  var b = el('button', 'Copiar código / Copy code'); box.appendChild(b);
+  b.onclick = function () {
+    (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(
+      function () { b.textContent = 'Copiado ✓ / Copied ✓'; },
+      function () { var r = document.createRange(); r.selectNodeContents(c); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selecciónalo y copia / Select and copy'; });
+  };
+  history.replaceState(null, '', location.pathname);  // quita el código de la barra de direcciones y del historial
+})();
+</script>
+</body>
+</html>
